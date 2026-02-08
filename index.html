@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Gadget Repair Shop</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div id="app">
+        <!-- Login / Role Selection Screen -->
+        <section id="login-screen" class="screen active">
+            <div class="mobile-header">
+                <h1>Select Your Role</h1>
+                <p>Choose how you want to access the system</p>
+            </div>
+            <div class="role-stack">
+                <div class="role-card-mobile" onclick="app.selectRole('manager')">
+                    <div class="role-icon">👨‍💼</div>
+                    <div class="role-content">
+                        <h2>Manager</h2>
+                        <p>Manage sales, services & inventory</p>
+                    </div>
+                    <div class="role-arrow">›</div>
+                </div>
+                <div class="role-card-mobile" onclick="app.selectRole('technician')">
+                    <div class="role-icon">🔧</div>
+                    <div class="role-content">
+                        <h2>Technician</h2>
+                        <p>Handle repair tasks & updates</p>
+                    </div>
+                    <div class="role-arrow">›</div>
+                </div>
+                <div class="role-card-mobile" onclick="app.selectRole('customer')">
+                    <div class="role-icon">👤</div>
+                    <div class="role-content">
+                        <h2>Customer</h2>
+                        <p>Track repairs & browse products</p>
+                    </div>
+                    <div class="role-arrow">›</div>
+                </div>
+                <div class="role-card-mobile" onclick="app.selectRole('partner')">
+                    <div class="role-icon">🤝</div>
+                    <div class="role-content">
+                        <h2>Partner</h2>
+                        <p>View sales & service reports</p>
+                    </div>
+                    <div class="role-arrow">›</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Password Entry Modal -->
+        <div id="password-modal" class="modal-sheet">
+            <div class="modal-header">
+                <button class="modal-close" onclick="app.cancelLogin()">✕</button>
+                <h2 id="password-modal-title">Enter Password</h2>
+            </div>
+            <form class="modal-form" onsubmit="app.verifyPassword(event)">
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="password-input" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="btn-primary">Login</button>
+                <button type="button" class="btn-secondary" onclick="app.showPasswordReset()">Forgot Password?</button>
+            </form>
+        </div>
+
+        <!-- Password Reset Modal -->
+        <div id="reset-modal" class="modal-sheet">
+            <div class="modal-header">
+                <button class="modal-close" onclick="app.closeResetModal()">✕</button>
+                <h2>Reset Password</h2>
+            </div>
+            <form class="modal-form" onsubmit="app.resetPassword(event)">
+                <div class="form-group">
+                    <label>Security Question</label>
+                    <p id="security-question"
+                        style="padding:12px; background:var(--bg-primary); border-radius:8px; margin-bottom:12px;"></p>
+                </div>
+                <div class="form-group">
+                    <label>Answer</label>
+                    <input type="text" id="security-answer" required>
+                </div>
+                <div class="form-group">
+                    <label>New Password</label>
+                    <input type="password" id="new-password" required>
+                </div>
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    <input type="password" id="confirm-password" required>
+                </div>
+                <button type="submit" class="btn-primary">Reset Password</button>
+            </form>
+        </div>
+
+        <!-- Manager Dashboard -->
+        <section id="manager-dashboard" class="screen">
+            <!-- Desktop Sidebar -->
+            <aside class="desktop-sidebar">
+                <div class="sidebar-header">
+                    <h2>👨‍💼 Manager</h2>
+                </div>
+                <nav class="sidebar-nav">
+                    <button class="sidebar-item active" onclick="app.switchManagerTab('sales')">
+                        <span class="sidebar-icon">📊</span>
+                        <span>Sales</span>
+                    </button>
+                    <button class="sidebar-item" onclick="app.switchManagerTab('services')">
+                        <span class="sidebar-icon">🔧</span>
+                        <span>Services</span>
+                    </button>
+                    <button class="sidebar-item" onclick="app.switchManagerTab('inventory')">
+                        <span class="sidebar-icon">📦</span>
+                        <span>Inventory</span>
+                    </button>
+                    <button class="sidebar-item" onclick="app.switchManagerTab('reports')">
+                        <span class="sidebar-icon">📈</span>
+                        <span>Reports</span>
+                    </button>
+                </nav>
+                <button class="sidebar-logout" onclick="app.logout()">Logout</button>
+            </aside>
+
+            <div class="main-content">
+                <div class="mobile-top-bar">
+                    <button class="back-btn" onclick="app.logout()">‹</button>
+                    <h1>Manager</h1>
+                    <div class="spacer"></div>
+                </div>
+
+                <div class="content-area">
+                    <div id="manager-sales" class="tab-panel active">
+                        <!-- Sales Content -->
+                    </div>
+                    <div id="manager-services" class="tab-panel">
+                        <!-- Services Content -->
+                    </div>
+                    <div id="manager-inventory" class="tab-panel">
+                        <!-- Inventory Content -->
+                    </div>
+                    <div id="manager-reports" class="tab-panel">
+                        <!-- Reports Content -->
+                    </div>
+                </div>
+
+                <!-- Bottom Navigation (Mobile) -->
+                <nav class="bottom-nav bottom-nav-4">
+                    <button class="nav-item active" onclick="app.switchManagerTab('sales')">
+                        <span class="nav-icon">📊</span>
+                        <span class="nav-label">Sales</span>
+                    </button>
+                    <button class="nav-item" onclick="app.switchManagerTab('services')">
+                        <span class="nav-icon">🔧</span>
+                        <span class="nav-label">Services</span>
+                    </button>
+                    <button class="nav-item" onclick="app.switchManagerTab('inventory')">
+                        <span class="nav-icon">📦</span>
+                        <span class="nav-label">Inventory</span>
+                    </button>
+                    <button class="nav-item" onclick="app.switchManagerTab('reports')">
+                        <span class="nav-icon">📈</span>
+                        <span class="nav-label">Reports</span>
+                    </button>
+                </nav>
+
+                <!-- Floating Action Button -->
+                <button class="fab" id="manager-fab" onclick="app.handleManagerFAB()">+</button>
+            </div>
+        </section>
+
+        <!-- Technician Dashboard -->
+        <section id="technician-dashboard" class="screen">
+            <aside class="desktop-sidebar">
+                <div class="sidebar-header">
+                    <h2>🔧 Technician</h2>
+                </div>
+                <button class="sidebar-logout" onclick="app.logout()">Logout</button>
+            </aside>
+
+            <div class="main-content">
+                <div class="mobile-top-bar">
+                    <button class="back-btn" onclick="app.logout()">‹</button>
+                    <h1>Technician</h1>
+                    <div class="spacer"></div>
+                </div>
+
+                <div class="chip-tabs">
+                    <button class="chip-tab active" onclick="app.switchTechTab('new')">
+                        New <span class="chip-badge" id="badge-new">0</span>
+                    </button>
+                    <button class="chip-tab" onclick="app.switchTechTab('current')">
+                        Current <span class="chip-badge" id="badge-current">0</span>
+                    </button>
+                    <button class="chip-tab" onclick="app.switchTechTab('waiting')">
+                        Waiting <span class="chip-badge" id="badge-waiting">0</span>
+                    </button>
+                    <button class="chip-tab" onclick="app.switchTechTab('completed')">
+                        Done <span class="chip-badge" id="badge-completed">0</span>
+                    </button>
+                    <button class="chip-tab" onclick="app.switchTechTab('return')">
+                        Return <span class="chip-badge" id="badge-return">0</span>
+                    </button>
+                </div>
+
+                <div class="content-area" id="tech-task-container">
+                    <!-- Tasks injected here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Customer Portal -->
+        <section id="customer-portal" class="screen">
+            <aside class="desktop-sidebar">
+                <div class="sidebar-header">
+                    <h2>👤 Customer</h2>
+                </div>
+                <button class="sidebar-logout" onclick="app.logout()">Logout</button>
+            </aside>
+
+            <div class="main-content">
+                <div class="mobile-top-bar">
+                    <button class="back-btn" onclick="app.logout()">‹</button>
+                    <h1>Customer</h1>
+                    <div class="spacer"></div>
+                </div>
+
+                <div class="content-area">
+                    <div class="search-section">
+                        <div class="search-group">
+                            <input type="text" id="service-search-input" class="search-input"
+                                placeholder="Enter Service Code (e.g., SRV-001)">
+                            <button class="search-btn" onclick="app.searchService()">🔍</button>
+                        </div>
+                        <div id="service-status-result" class="search-result"></div>
+                    </div>
+
+                    <div class="section-header">
+                        <h2>Our Products</h2>
+                    </div>
+                    <div class="product-search-box">
+                        <input type="text" id="product-search" placeholder="Search products..."
+                            onkeyup="app.filterProducts()">
+                    </div>
+                    <div id="customer-products" class="product-list">
+                        <!-- Products injected here -->
+                    </div>
+
+                    <div class="section-header">
+                        <h2>Send Enquiry</h2>
+                    </div>
+                    <form id="enquiry-form" class="mobile-form" onsubmit="app.submitEnquiry(event)">
+                        <input type="text" name="name" placeholder="Your Name" required>
+                        <input type="tel" name="phone" placeholder="Phone Number" required>
+                        <textarea name="message" placeholder="Your message or product enquiry" rows="4"
+                            required></textarea>
+                        <button type="submit" class="btn-primary">Send Enquiry</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Partner Portal -->
+        <section id="partner-dashboard" class="screen">
+            <aside class="desktop-sidebar">
+                <div class="sidebar-header">
+                    <h2>🤝 Partner</h2>
+                </div>
+                <button class="sidebar-logout" onclick="app.logout()">Logout</button>
+            </aside>
+
+            <div class="main-content">
+                <div class="mobile-top-bar">
+                    <button class="back-btn" onclick="app.logout()">‹</button>
+                    <h1>Partner</h1>
+                    <div class="spacer"></div>
+                </div>
+
+                <div class="content-area">
+                    <div id="partner-stats" class="stats-container">
+                        <!-- Stats cards -->
+                    </div>
+
+                    <div class="section-header">
+                        <h2>Sales Report</h2>
+                    </div>
+                    <div id="partner-sales-list" class="report-list">
+                        <!-- Sales list -->
+                    </div>
+
+                    <div class="section-header">
+                        <h2>Service Report</h2>
+                    </div>
+                    <div id="partner-services-list" class="report-list">
+                        <!-- Services list -->
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Modal Overlay -->
+    <div id="modal-overlay" class="modal-overlay" onclick="app.closeModal()"></div>
+
+    <!-- Add/Edit Sale Modal -->
+    <div id="modal-sale" class="modal-sheet">
+        <div class="modal-header">
+            <button class="modal-close" onclick="app.closeModal()">✕</button>
+            <h2 id="sale-modal-title">Add Sale</h2>
+        </div>
+        <form class="modal-form" onsubmit="app.submitSale(event)">
+            <input type="hidden" name="saleId">
+            <input type="hidden" name="isLegacy" value="false">
+
+            <div class="form-group">
+                <label>Select Product</label>
+                <select name="productId" id="sale-product-select" onchange="app.updateSaleCalculation()" required>
+                    <option value="">-- Choose a product --</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Quantity</label>
+                <input type="number" name="quantity" id="sale-quantity" min="1" value="1"
+                    onchange="app.updateSaleCalculation()" required>
+                <small id="stock-warning" style="color:var(--warning); display:none; margin-top:4px;"></small>
+            </div>
+
+            <div class="form-group">
+                <label>Unit Price</label>
+                <input type="number" name="unitPrice" id="sale-unit-price" step="0.01" readonly
+                    style="background:var(--bg-primary);">
+            </div>
+
+            <div class="form-group">
+                <label>Total Amount</label>
+                <input type="number" name="totalAmount" id="sale-total-amount" step="0.01" readonly
+                    style="background:var(--bg-primary); font-weight:600; font-size:18px;">
+            </div>
+
+            <div class="form-group">
+                <label>Date</label>
+                <input type="date" name="date" required>
+            </div>
+
+            <button type="submit" class="btn-primary">Save Sale</button>
+        </form>
+    </div>
+
+    <!-- Add/Edit Service Modal -->
+    <div id="modal-service" class="modal-sheet">
+        <div class="modal-header">
+            <button class="modal-close" onclick="app.closeModal()">✕</button>
+            <h2 id="service-modal-title">New Service</h2>
+        </div>
+        <form class="modal-form" onsubmit="app.submitService(event)">
+            <input type="hidden" name="serviceId">
+            <div class="form-group">
+                <label>Customer Name</label>
+                <input type="text" name="customerName" required>
+            </div>
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input type="tel" name="customerPhone" required>
+            </div>
+            <div class="form-group">
+                <label>Device Model</label>
+                <input type="text" name="deviceModel" placeholder="e.g., iPhone 13" required>
+            </div>
+            <div class="form-group">
+                <label>IMEI / Serial</label>
+                <input type="text" name="deviceImei" required>
+            </div>
+            <div class="form-group">
+                <label>Issue Description</label>
+                <textarea name="issueDescription" rows="3" required></textarea>
+            </div>
+            <div class="form-group">
+                <label>Priority</label>
+                <select name="priority" required>
+                    <option value="Low">Low Priority</option>
+                    <option value="Medium">Medium Priority</option>
+                    <option value="High">High Priority</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Estimated Cost ($)</label>
+                <input type="number" name="estimatedCost" step="0.01" required>
+            </div>
+            <button type="submit" class="btn-primary">Save Service</button>
+        </form>
+    </div>
+
+    <!-- Add/Edit Product Modal -->
+    <div id="modal-product" class="modal-sheet">
+        <div class="modal-header">
+            <button class="modal-close" onclick="app.closeModal()">✕</button>
+            <h2 id="product-modal-title">New Product</h2>
+        </div>
+        <form class="modal-form" onsubmit="app.submitProduct(event)">
+            <input type="hidden" name="productId">
+            <div class="form-group">
+                <label>Product Name</label>
+                <input type="text" name="productName" required>
+            </div>
+            <div class="form-group">
+                <label>Category</label>
+                <input type="text" name="category" placeholder="e.g., Screen, Battery" required>
+            </div>
+            <div class="form-group">
+                <label>Supplier Name</label>
+                <input type="text" name="supplier" placeholder="e.g., TechParts Inc.">
+            </div>
+            <div class="form-group">
+                <label>Supplier Contact</label>
+                <input type="text" name="supplierContact" placeholder="e.g., +1234567890 or email">
+            </div>
+            <div class="form-group">
+                <label>Price ($)</label>
+                <input type="number" name="price" step="0.01" required>
+            </div>
+            <div class="form-group">
+                <label>Stock Quantity</label>
+                <input type="number" name="stock" required>
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea name="description" rows="3"></textarea>
+            </div>
+            <button type="submit" class="btn-primary">Save Product</button>
+        </form>
+    </div>
+
+    <!-- Edit Task Modal (Technician) -->
+    <div id="modal-edit-task" class="modal-sheet">
+        <div class="modal-header">
+            <button class="modal-close" onclick="app.closeModal()">✕</button>
+            <h2>Update Task</h2>
+        </div>
+        <form class="modal-form" onsubmit="app.submitTaskUpdate(event)">
+            <input type="hidden" name="serviceId">
+            <div id="modal-task-info" class="task-info-display"></div>
+
+            <div class="form-group">
+                <label>Status</label>
+                <select name="status" id="task-status-select" onchange="app.handleStatusChange(this.value)">
+                    <option value="New">New</option>
+                    <option value="Current">In Progress</option>
+                    <option value="Waiting">Waiting for Parts</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Return">Ready for Return</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Technician Notes</label>
+                <textarea name="technicianNotes" rows="3" placeholder="Add notes about this repair..."></textarea>
+            </div>
+
+            <div id="actual-cost-field" class="form-group" style="display:none;">
+                <label>Final Repair Cost ($)</label>
+                <input type="number" name="actualCost" step="0.01">
+            </div>
+
+            <button type="submit" class="btn-primary">Update Task</button>
+        </form>
+    </div>
+
+    <!-- Confirmation Dialog -->
+    <div id="confirm-dialog" class="modal-sheet">
+        <div class="modal-header">
+            <h2>Confirm Action</h2>
+        </div>
+        <div class="modal-form">
+            <p id="confirm-message" style="margin-bottom:24px; font-size:16px;"></p>
+            <div style="display:flex; gap:12px;">
+                <button class="btn-secondary" onclick="app.closeConfirmDialog()" style="flex:1;">Cancel</button>
+                <button class="btn-primary" onclick="app.confirmAction()"
+                    style="flex:1; background:var(--error);">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
